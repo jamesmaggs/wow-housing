@@ -1,0 +1,30 @@
+name: Railway Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: railway-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      # Uploads the housing/ folder as the site root to the housing Website
+      # in the fallen-shadow Railway project. The service itself is defined in
+      # jamesmaggs/fallen-shadow (.railway/railway.ts).
+      - name: Deploy to Railway Websites
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: >
+          npx --yes @railway/cli@5.90.8 up housing
+          --path-as-root --no-gitignore --website
+          --project 0fedf91f-ab88-4ff8-905a-9f2990f78723
+          --environment production --service housing --ci
