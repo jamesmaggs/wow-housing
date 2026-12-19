@@ -28,3 +28,21 @@ jobs:
           --path-as-root --no-gitignore --website
           --project 0fedf91f-ab88-4ff8-905a-9f2990f78723
           --environment production --service housing --ci
+
+      # Railway's generated address for the housing service, until
+      # housing.fallen-shadow.org.uk points here.
+      - name: Check the map loads
+        env:
+          HOUSING_URL: https://housing-production-5c17bbb3.up.railway.app
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS "$HOUSING_URL/" | grep -q '<title>Fallen Shadow Housing Map</title>' \
+              && curl -fsS -o /dev/null "$HOUSING_URL/map.jpg" \
+              && curl -fsS -o /dev/null "$HOUSING_URL/plot-positions.json"; then
+              echo "The map is live at $HOUSING_URL"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "The map did not load at $HOUSING_URL"
+          exit 1
